@@ -54,6 +54,8 @@ const Register = () => {
 
   // };
  const handleSubmit = async (e) => {
+  console.log("Go click");
+  
   e.preventDefault();
   setError('');
   setLoading(true);
@@ -116,7 +118,7 @@ const Register = () => {
       {/* Card */}
       <div className="bg-white rounded-xl shadow-md p-6 w-full max-w-md">
         <form onSubmit={handleSubmit} className="space-y-4">
-              {error && <div className="text-red-500 text-sm p-2 bg-red-50 rounded">{error}</div>}          
+              {error && <div className="text-red-500 text-sm p-2 bg-red-50 rounded">{error === "Network Error" ? "En attente du réseau..." : error}</div>}          
               {message && <div className="text-red-500 text-sm p-2 bg-red-50 rounded">{message}</div>}          
        
         <h1 className="text-2xl font-poppins font-semibold text-primary mb-4">S'inscrire</h1>
@@ -164,7 +166,7 @@ const Register = () => {
             phone && password ? 'bg-blue-600 hover:bg-blue-800' : 'bg-gray-400 cursor-not-allowed'
           }`}
         >
-          Continue
+          Continue...
         </button>
 
         {/* Footer */}

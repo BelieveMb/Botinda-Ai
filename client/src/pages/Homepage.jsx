@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { MainButton } from "../components/smallComponents/mainButton";
 
 export default function Homepage() {
@@ -11,6 +12,8 @@ export default function Homepage() {
 
         </div>
         <MainButton title="👉 Commencez gratuitement" to={"/Login"}/>
+        <h4 className="hover:underline cursor-pointer text-white text-center my-4 font-bold"> <Link to={"/about-us"}>En savoir plus ...  </Link></h4>
+
       </aside>
 
       <div className="my-8 lg:my-6 flex justify-center content-center">

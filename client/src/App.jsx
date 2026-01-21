@@ -10,6 +10,7 @@ import OrderDetail from './pages/OrderDetail';
 import Report from './pages/Report';
 import SearchScreen from './pages/SearchScreen';
 import Profile from './pages/Profile';
+import AboutUs from './pages/About-us';
 
 function App() {
   return (
@@ -27,6 +28,8 @@ function App() {
               <Route path="/report" element={<Report />} /> 
               <Route path="/search" element={<SearchScreen />} /> 
               <Route path="/profile" element={<Profile />} /> 
+              <Route path="/about-us" element={<AboutUs />} /> 
+
             </Routes>
         </div>
       </div>
