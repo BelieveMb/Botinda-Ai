@@ -74,6 +74,8 @@ const Register = () => {
       full_name: full_name, phone: phone, password: password
     });
 
+    console.log("response error ", response);
+    
     // Vérification de la réponse de l'API (en fonction de la structure de réponse de l'API)
     // if (response.data && response.data.success) {
     if(response.status === 200){ 
@@ -99,7 +101,8 @@ const Register = () => {
       title: 'Erreur',
       text: error.message || "Une erreur inconnue est survenue.",
     });
-    console.error("Erreur lors de l'inscription:", error);
+    setError(error.response.data.error)
+    console.error("Erreur lors de l'inscription:", error.response.data.error);
   } finally {
     // Désactivation de l'état de chargement
     setLoading(false);
@@ -166,7 +169,7 @@ const Register = () => {
             phone && password ? 'bg-blue-600 hover:bg-blue-800' : 'bg-gray-400 cursor-not-allowed'
           }`}
         >
-          Continue...
+          S'inscrire
         </button>
 
         {/* Footer */}

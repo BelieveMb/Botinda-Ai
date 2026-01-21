@@ -9,8 +9,9 @@ const generateToken = (userId) => {
   return jwt.sign({ iduser: userId }, process.env.JWT_SECRET, { expiresIn: '30d' });
 };
 
+
 // 📲 Inscription
-export const register = async (req, res) => {
+export const register2 = async (req, res) => {
   const { full_name, phone, password } = req.body;
 
   // 1. Validation
@@ -72,49 +73,74 @@ export const register = async (req, res) => {
     res.status(500).json({ error: "Erreur serveur. Réessayez plus tard." });
   }
 };
+export const register = async (req, res) => {
+  const { full_name, phone, password } = req.body;
 
-// 🔑 Connexion
-export const login2 = async (req, res) => {
-  const { phone, password } = req.body;
-
-  if ((  !phone) || !password) {
-    return res.status(400).json({ error: "Téléphone et mot de passe requis." });
+  // 1. Validation des entrées
+  if (!full_name?.trim() || !phone?.trim() || !password) {
+    return res.status(400).json({ error: "Nom, téléphone et mot de passe sont requis." });
+  }
+  if (password.length < 6) {
+    return res.status(400).json({ error: "Le mot de passe doit avoir au moins 6 caractères." });
   }
 
   try {
-    // 1. Trouver utilisateur
-    const {  user, error } = await supabase
+    // 2. Vérifier si le téléphone existe déjà
+    const { data: existingUser, error: fetchError } = await supabase
       .from('users')
-      .select('iduser, full_name, email, phone, password')
-      .or(`phone.eq.${phone}`)
-      .maybeSingle();
+      .select('iduser')
+      .eq('phone', phone.trim())
+      .single(); // .single() → renvoie null si non trouvé (mais erreur si plusieurs)
 
-    if (!user) {
-      return res.status(401).json({ error: "Identifiants invalides." });
+    if (fetchError && fetchError.code !== 'PGRST116') {
+      // PGRST116 = "no rows returned" → c'est OK
+      throw fetchError;
     }
 
-    // 2. Vérifier mot de passe
-    const isMatch = await bcrypt.compare(password, user.password);
-    if (!isMatch) {
-      return res.status(401).json({ error: "Identifiants invalides." });
+    if (existingUser) {
+      return res.status(409).json({ error: "Ce numéro de téléphone est déjà utilisé." });
     }
 
-    // 3. Générer JWT
-    const token = generateToken(user.iduser);
+    // 3. Hash du mot de passe
+    const hashedPassword = await bcrypt.hash(password, 10);
 
-    res.json({
+    // 4. Création de l'utilisateur
+    const { data: newUser, error: insertError } = await supabase
+      .from('users')
+      .insert([
+        {
+          full_name: full_name.trim(),
+          phone: phone.trim(),
+          password: hashedPassword
+        }
+      ])
+      .select('iduser, full_name, phone')
+      .single();
+
+    if (insertError) throw insertError;
+
+    // 5. Génération du token
+    const token = generateToken(newUser.iduser);
+
+    // 6. Réponse
+    res.status(201).json({
       success: true,
+      message: "Utilisateur enregistré avec succès",
       token,
-      user: { id: user.iduser, full_name: user.full_name, email: user.email, phone: user.phone }
+      user: {
+        iduser: newUser.iduser,
+        full_name: newUser.full_name,
+        phone: newUser.phone
+      }
     });
 
   } catch (err) {
-    console.error(err);
-    res.status(500).json({ error: "Erreur serveur." });
+    console.error("Erreur inscription:", err);
+    res.status(500).json({ error: "Erreur serveur. Réessayez plus tard." });
   }
 };
 
-// 🔑 Connexion
+// 🔑 Connexionk
 export const login = async (req, res) => {
 const { phone, password } = req.body;
   let response = { status: 200, data: null, error: null };
